@@ -1,0 +1,2687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大众点评搜索结果页 Demo</title>
+  <style>
+    :root {
+      --brand: #FF4B10;
+      --text: #111111;
+      --sub: #555555;
+      --muted: #888888;
+      --page: #F4F4F4;
+      --card: #FFFFFF;
+      --purple-a: #2d1054;
+      --purple-b: #1a0a2e;
+      --purple: #7c4dff;
+      --purple-soft: #e0b0ff;
+      --u: min(calc(100vw / 375), 1px);
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: #e9e9e9;
+      display: flex;
+      justify-content: center;
+    }
+
+    button,
+    input {
+      font: inherit;
+      border: 0;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .phone {
+      width: min(100vw, 390px);
+      min-height: 100vh;
+      background: var(--page);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 calc(24 * var(--u)) rgba(0, 0, 0, 0.08);
+    }
+
+    .view {
+      min-height: 100vh;
+      background: var(--page);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .status {
+      height: calc(54 * var(--u));
+      padding: calc(20 * var(--u)) calc(30 * var(--u)) 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      background: var(--card);
+      font-weight: 700;
+      font-size: calc(18 * var(--u));
+      line-height: 1;
+    }
+
+    .island {
+      width: calc(136 * var(--u));
+      height: calc(36 * var(--u));
+      border-radius: calc(19 * var(--u));
+      background: #050505;
+      position: absolute;
+      left: 50%;
+      top: calc(11 * var(--u));
+      transform: translateX(-50%);
+    }
+
+    .island::before {
+      content: "";
+      width: calc(24 * var(--u));
+      height: calc(24 * var(--u));
+      border-radius: calc(6 * var(--u));
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0)),
+        linear-gradient(135deg, #8a4d43, #d1b7a2 44%, #3b2628 45%, #171717 100%);
+      position: absolute;
+      left: calc(13 * var(--u));
+      top: calc(6 * var(--u));
+    }
+
+    .island::after {
+      content: none;
+    }
+
+    .sys {
+      display: flex;
+      align-items: center;
+      gap: calc(7 * var(--u));
+      padding-top: calc(3 * var(--u));
+    }
+
+    .signal {
+      display: grid;
+      grid-template-columns: repeat(4, calc(3.5 * var(--u)));
+      grid-template-rows: auto auto;
+      column-gap: calc(1.5 * var(--u));
+      row-gap: calc(1 * var(--u));
+      align-items: end;
+    }
+
+    /* 上排：递增高度的圆角矩形 */
+    .signal i {
+      display: block;
+      width: calc(3.5 * var(--u));
+      background: #111;
+      border-radius: calc(1.55 * var(--u));
+    }
+
+    .signal i:nth-child(1) { height: calc(4 * var(--u)); }
+    .signal i:nth-child(2) { height: calc(5.15 * var(--u)); }
+    .signal i:nth-child(3) { height: calc(6.3 * var(--u)); }
+    .signal i:nth-child(4) { height: calc(7.5 * var(--u)); background: #bbb; }
+
+    /* 下排：等高小方块，紧贴上排 */
+    .signal i:nth-child(n+5) {
+      height: calc(3.4 * var(--u));
+      border-radius: calc(1.5 * var(--u));
+      align-self: start;
+    }
+
+    .signal i:nth-child(7),
+    .signal i:nth-child(8) { background: #bbb; }
+
+    .battery {
+      --battery-frame: #aaa;
+      --battery-fill: #111;
+      width: calc(25 * var(--u));
+      height: calc(14 * var(--u));
+      border: calc(1.8 * var(--u)) solid var(--battery-frame);
+      border-radius: calc(4.8 * var(--u));
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    .battery::before {
+      content: "";
+      position: absolute;
+      left: calc(1.4 * var(--u));
+      top: 50%;
+      width: calc(18 * var(--u));
+      height: calc(9.2 * var(--u));
+      transform: translateY(-50%);
+      background: var(--battery-fill);
+      border-radius: calc(3.5 * var(--u));
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: calc(-5.1 * var(--u));
+      top: 50%;
+      width: calc(3.1 * var(--u));
+      height: calc(6.4 * var(--u));
+      transform: translateY(-50%);
+      background: var(--battery-frame);
+      border: 0;
+      border-radius: 0 calc(4.5 * var(--u)) calc(4.5 * var(--u)) 0;
+      box-sizing: border-box;
+    }
+
+    .rank-view .battery {
+      --battery-frame: rgba(255, 255, 255, .62);
+      --battery-fill: #fff;
+    }
+
+    .rank-view .signal i {
+      background: #fff;
+    }
+
+    .rank-view .signal i:nth-child(4) {
+      background: rgba(255, 255, 255, .4);
+    }
+
+    .rank-view .signal i:nth-child(7),
+    .rank-view .signal i:nth-child(8) {
+      background: rgba(255, 255, 255, .4);
+    }
+
+    .rank-view .status {
+      color: #fff;
+    }
+
+    .top {
+      background: var(--card);
+      padding: 0 calc(9 * var(--u)) calc(9 * var(--u));
+    }
+
+    .search-view.filter-mode .top {
+      position: relative;
+      padding: 0 calc(45 * var(--u)) calc(9 * var(--u));
+      z-index: 101;
+    }
+
+    .search-view.filter-mode .location-row {
+      display: none;
+    }
+
+    .search-view.filter-mode .top::before {
+      content: "";
+      width: calc(17 * var(--u));
+      height: calc(17 * var(--u));
+      border-left: calc(2.5 * var(--u)) solid #111;
+      border-bottom: calc(2.5 * var(--u)) solid #111;
+      transform: rotate(45deg);
+      position: absolute;
+      left: calc(18 * var(--u));
+      top: calc(8 * var(--u));
+    }
+
+    .search-view.filter-mode .top::after {
+      content: "地图";
+      position: absolute;
+      right: calc(14 * var(--u));
+      top: calc(0 * var(--u));
+      width: calc(30 * var(--u));
+      padding-top: calc(25 * var(--u));
+      color: #111;
+      font-size: calc(12 * var(--u));
+      line-height: 1;
+      text-align: center;
+      background: url("assets/map-icon.svg") center top / calc(26 * var(--u)) calc(24 * var(--u)) no-repeat;
+      background-repeat: no-repeat;
+      font-weight: 500;
+    }
+
+    .search-view.filter-mode .king-wrap,
+    .search-view.filter-mode .promo {
+      display: none;
+    }
+
+    .search-view.filter-mode .filter-tabs {
+      display: none;
+    }
+
+    .search-view.filter-mode .category {
+      position: relative;
+      z-index: 101;
+      border-radius: 0 0 calc(16 * var(--u)) calc(16 * var(--u));
+      overflow: hidden;
+    }
+
+    .search-view.filter-mode .cat-expand {
+      padding-bottom: calc(16 * var(--u));
+    }
+
+    .search-view.filter-mode .status {
+      position: relative;
+      z-index: 101;
+    }
+
+    .cat-overlay {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      pointer-events: auto;
+    }
+
+    .cat-overlay.open {
+      display: block;
+    }
+
+    .location-row {
+      height: calc(52 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(7 * var(--u));
+    }
+
+    .back {
+      width: calc(33 * var(--u));
+      height: calc(40 * var(--u));
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .back::before {
+      content: "";
+      width: calc(17 * var(--u));
+      height: calc(17 * var(--u));
+      border-left: calc(2.5 * var(--u)) solid currentColor;
+      border-bottom: calc(2.5 * var(--u)) solid currentColor;
+      transform: rotate(45deg);
+      position: absolute;
+      left: calc(11 * var(--u));
+      top: calc(10 * var(--u));
+    }
+
+    .title-city {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      gap: calc(6 * var(--u));
+      font-weight: 800;
+      font-size: calc(30 * var(--u));
+      letter-spacing: 0;
+    }
+
+    .title-city > span:first-child {
+      display: inline-block;
+      transform: scaleY(.9);
+      transform-origin: left center;
+      font-size: calc(32 * var(--u));
+      margin-left: calc(-4 * var(--u));
+      font-family: "PingFang SC", "Heiti SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 900;
+    }
+
+    .pin {
+      width: calc(13 * var(--u));
+      height: calc(13 * var(--u));
+      border: calc(2 * var(--u)) solid currentColor;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      flex: 0 0 auto;
+      margin-left: calc(2 * var(--u));
+    }
+
+    .pin::after {
+      content: "";
+      width: calc(4 * var(--u));
+      height: calc(4 * var(--u));
+      background: currentColor;
+      border-radius: 50%;
+      position: absolute;
+      left: calc(2.5 * var(--u));
+      top: calc(2.5 * var(--u));
+    }
+
+    .city-name {
+      font-size: calc(16 * var(--u));
+      font-weight: 600;
+      color: #222;
+      white-space: nowrap;
+    }
+
+    .chev-down {
+      width: 0;
+      height: 0;
+      border-left: calc(4 * var(--u)) solid transparent;
+      border-right: calc(4 * var(--u)) solid transparent;
+      border-top: calc(5 * var(--u)) solid currentColor;
+      margin-top: calc(2 * var(--u));
+    }
+
+    .map-mini {
+      width: calc(41 * var(--u));
+      text-align: center;
+      font-size: calc(12 * var(--u));
+      color: #4A4A4A;
+      font-weight: 500;
+      line-height: 1.05;
+      padding-top: calc(5 * var(--u));
+    }
+
+    .map-mini .pin {
+      margin: 0 auto calc(1 * var(--u));
+      width: calc(22 * var(--u));
+      height: calc(20 * var(--u));
+      display: block;
+      border: 0;
+      border-radius: 0;
+      transform: none;
+      background: url("assets/map-icon.svg") center / contain no-repeat;
+    }
+
+    .map-mini .pin::after {
+      content: none;
+    }
+
+    .search {
+      height: calc(35 * var(--u));
+      border: calc(2 * var(--u)) solid #ff6236;
+      border-radius: calc(35 * var(--u));
+      display: flex;
+      align-items: center;
+      padding-left: calc(19 * var(--u));
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .magnifier {
+      width: calc(16 * var(--u));
+      height: calc(16 * var(--u));
+      border: calc(2 * var(--u)) solid #999;
+      border-radius: 50%;
+      position: relative;
+      margin-right: calc(11 * var(--u));
+      flex: 0 0 auto;
+    }
+
+    .magnifier::after {
+      content: "";
+      width: calc(6 * var(--u));
+      height: calc(2 * var(--u));
+      background: #999;
+      transform: rotate(45deg);
+      position: absolute;
+      right: calc(-4 * var(--u));
+      bottom: calc(-2 * var(--u));
+      border-radius: calc(2 * var(--u));
+    }
+
+    .search input {
+      min-width: 0;
+      flex: 1;
+      color: #777;
+      font-size: calc(16 * var(--u));
+      outline: none;
+    }
+
+    .search button {
+      width: calc(80 * var(--u));
+      height: calc(31 * var(--u));
+      background: #ff6338;
+      color: #fff;
+      border-radius: calc(30 * var(--u));
+      margin-right: 0;
+      font-size: calc(16 * var(--u));
+      font-weight: 800;
+    }
+
+    .king-wrap {
+      background: var(--card);
+      padding: calc(6 * var(--u)) 0 0;
+    }
+
+    .king-scroll {
+      display: flex;
+      gap: calc(14 * var(--u));
+      overflow-x: auto;
+      padding: 0 calc(12 * var(--u));
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+
+    .king-scroll::-webkit-scrollbar,
+    .chips::-webkit-scrollbar,
+    .cat-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .king {
+      width: calc(56 * var(--u));
+      flex: 0 0 calc(56 * var(--u));
+      text-align: center;
+      color: #222;
+      font-size: calc(12 * var(--u));
+      font-weight: 500;
+      line-height: 1.18;
+      scroll-snap-align: center;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .king-icon {
+      display: block;
+      width: calc(53 * var(--u));
+      height: calc(53 * var(--u));
+      border-radius: calc(12 * var(--u));
+      background: transparent;
+      margin: 0 auto calc(9 * var(--u));
+      position: relative;
+      box-shadow: none;
+    }
+
+    .king-icon::before,
+    .king-icon::after {
+      content: "";
+      position: absolute;
+      background: #aaa;
+      border-radius: calc(4 * var(--u));
+    }
+
+    .king-icon::before {
+      width: calc(28 * var(--u));
+      height: calc(9 * var(--u));
+      left: calc(12 * var(--u));
+      top: calc(16 * var(--u));
+    }
+
+    .king-icon::after {
+      width: calc(20 * var(--u));
+      height: calc(9 * var(--u));
+      left: calc(16 * var(--u));
+      top: calc(30 * var(--u));
+    }
+
+    .king.food-rank .king-icon {
+      width: calc(44 * var(--u));
+      background: linear-gradient(150deg, #ffbd56, #ff6d23);
+      border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+      box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255,255,255,.7), calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) rgba(210, 90, 20, .18);
+      clip-path: polygon(0 0, 100% 0, 100% 91%, 50% 76%, 0 91%);
+    }
+
+    .king.food-rank .king-icon::before {
+      width: calc(21 * var(--u));
+      height: calc(21 * var(--u));
+      border-left: calc(5 * var(--u)) solid #fff;
+      border-top: calc(5 * var(--u)) solid #fff;
+      background: transparent;
+      border-radius: 0;
+      transform: rotate(45deg);
+      left: calc(12 * var(--u));
+      top: calc(18 * var(--u));
+    }
+
+    .king.food-rank .king-icon::after {
+      width: calc(5 * var(--u));
+      height: calc(28 * var(--u));
+      background: #fff;
+      border-radius: calc(4 * var(--u));
+      left: calc(20 * var(--u));
+      top: calc(15 * var(--u));
+    }
+
+    .king.takeout .king-icon {
+      background: transparent;
+      border-radius: 50%;
+    }
+
+    .king.takeout .king-icon::before,
+    .king.takeout .king-icon::after {
+      background: #ffd540;
+      border-radius: calc(15 * var(--u));
+      width: calc(14 * var(--u));
+      height: calc(42 * var(--u));
+      top: calc(5 * var(--u));
+      box-shadow: inset calc(-3 * var(--u)) calc(-3 * var(--u)) calc(4 * var(--u)) rgba(222, 150, 0, .12);
+    }
+
+    .king.takeout .king-icon::before {
+      left: calc(17 * var(--u));
+      transform: rotate(-11deg);
+    }
+
+    .king.takeout .king-icon::after {
+      left: calc(29 * var(--u));
+      transform: rotate(11deg);
+    }
+
+    .king.must .king-icon {
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8e8 0 48%, #f9c178 49% 70%, transparent 71%);
+    }
+
+    .king.must .king-icon::before {
+      width: calc(34 * var(--u));
+      height: calc(22 * var(--u));
+      left: calc(10 * var(--u));
+      top: calc(18 * var(--u));
+      background: #f9ead0;
+      border: calc(1 * var(--u)) solid #c67b2b;
+      border-radius: 50%;
+      color: #6b3414;
+      content: "必吃榜";
+      font-size: calc(10 * var(--u));
+      line-height: calc(21 * var(--u));
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .king.must .king-icon::after {
+      width: calc(43 * var(--u));
+      height: calc(8 * var(--u));
+      left: calc(5 * var(--u));
+      top: calc(40 * var(--u));
+      background: linear-gradient(90deg, #ef8b2d, #ffb45d);
+      border-radius: calc(2 * var(--u));
+    }
+
+    .king.coupon .king-icon {
+      width: calc(49 * var(--u));
+      height: calc(49 * var(--u));
+      margin-top: calc(2 * var(--u));
+      background: linear-gradient(135deg, #ff7847, #f7358d 72%);
+      border-radius: calc(8 * var(--u));
+      transform: rotate(-2deg);
+    }
+
+    .king.coupon .king-icon::before {
+      content: "35元";
+      width: calc(29 * var(--u));
+      height: calc(14 * var(--u));
+      right: calc(-6 * var(--u));
+      left: auto;
+      top: calc(-7 * var(--u));
+      color: #fff;
+      background: #ff4b10;
+      border-radius: calc(7 * var(--u)) calc(7 * var(--u)) calc(7 * var(--u)) 0;
+      font-size: calc(10 * var(--u));
+      line-height: calc(14 * var(--u));
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .king.coupon .king-icon::after {
+      content: "神";
+      width: calc(28 * var(--u));
+      height: calc(31 * var(--u));
+      left: calc(11 * var(--u));
+      top: calc(10 * var(--u));
+      color: #fff;
+      background: transparent;
+      font-size: calc(24 * var(--u));
+      line-height: calc(31 * var(--u));
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .king.party .king-icon {
+      background: radial-gradient(circle at 34% 32%, #fff7ef 0 24%, transparent 25%), radial-gradient(circle at 67% 32%, #fff7ef 0 24%, transparent 25%);
+      border-radius: 50%;
+    }
+
+    .king.party .king-icon::before,
+    .king.party .king-icon::after {
+      width: calc(17 * var(--u));
+      height: calc(28 * var(--u));
+      top: calc(12 * var(--u));
+      background: linear-gradient(180deg, #fff0e0 0 18%, #f2a25e 19% 100%);
+      border: calc(1 * var(--u)) solid #f2b684;
+      border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u));
+    }
+
+    .king.party .king-icon::before {
+      left: calc(12 * var(--u));
+      transform: rotate(-10deg);
+    }
+
+    .king.party .king-icon::after {
+      left: calc(27 * var(--u));
+      transform: rotate(10deg);
+    }
+
+    .king.famous .king-icon {
+      width: calc(28 * var(--u));
+      background: linear-gradient(180deg, #ffdb8e, #f18828);
+      border-radius: calc(5 * var(--u));
+      box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255,255,255,.72);
+    }
+
+    .king.famous .king-icon::before {
+      content: "特";
+      width: 100%;
+      height: calc(20 * var(--u));
+      left: 0;
+      top: calc(4 * var(--u));
+      color: #fff;
+      background: transparent;
+      font-size: calc(16 * var(--u));
+      line-height: calc(20 * var(--u));
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .king.famous .king-icon::after {
+      content: "惠";
+      width: 100%;
+      height: calc(20 * var(--u));
+      left: 0;
+      top: calc(25 * var(--u));
+      color: #fff;
+      background: transparent;
+      font-size: calc(16 * var(--u));
+      line-height: calc(20 * var(--u));
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .king.muffled .king-icon {
+      width: calc(54 * var(--u));
+      height: calc(54 * var(--u));
+      background:
+        radial-gradient(circle at 29% 24%, rgba(255, 255, 255, .28), transparent 24%),
+        linear-gradient(145deg, #7b49e8 0%, #4a218e 55%, #1b0b35 100%);
+      border-radius: calc(7 * var(--u));
+      clip-path: polygon(48% 1%, 84% 10%, 99% 40%, 91% 78%, 61% 98%, 22% 92%, 2% 62%, 10% 22%);
+      box-shadow:
+        0 calc(7 * var(--u)) calc(13 * var(--u)) rgba(45, 16, 84, .28),
+        inset calc(-4 * var(--u)) calc(-5 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .24);
+      overflow: hidden;
+    }
+
+    .king.muffled .king-icon::before {
+      width: calc(30 * var(--u));
+      height: calc(28 * var(--u));
+      left: calc(12 * var(--u));
+      top: calc(12 * var(--u));
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .9) 0 calc(4 * var(--u)), transparent calc(4 * var(--u)) calc(9 * var(--u)), rgba(255, 255, 255, .9) calc(9 * var(--u)) calc(13 * var(--u)), transparent calc(13 * var(--u)) calc(20 * var(--u)), rgba(255, 255, 255, .9) calc(20 * var(--u)) calc(24 * var(--u)), transparent calc(24 * var(--u))),
+        linear-gradient(135deg, rgba(255, 212, 92, .96), #ff8f3d);
+      border-radius: calc(8 * var(--u));
+      clip-path: polygon(0 16%, 74% 0, 100% 28%, 88% 100%, 17% 93%);
+      box-shadow: 0 calc(3 * var(--u)) calc(7 * var(--u)) rgba(22, 7, 43, .25);
+    }
+
+    .king.muffled .king-icon::after {
+      width: calc(33 * var(--u));
+      height: calc(5 * var(--u));
+      left: calc(11 * var(--u));
+      top: calc(38 * var(--u));
+      background: rgba(255, 255, 255, .88);
+      border-radius: calc(5 * var(--u));
+      transform: rotate(-8deg);
+      box-shadow:
+        calc(11 * var(--u)) calc(-12 * var(--u)) 0 calc(-1.8 * var(--u)) rgba(255, 255, 255, .72),
+        calc(-1 * var(--u)) calc(-7 * var(--u)) 0 calc(-2 * var(--u)) rgba(255, 255, 255, .52);
+    }
+
+    .dots {
+      height: calc(7 * var(--u));
+      display: flex;
+      justify-content: center;
+      gap: calc(3 * var(--u));
+      margin-top: calc(8 * var(--u));
+      padding-bottom: calc(6 * var(--u));
+    }
+
+    .dots i {
+      width: calc(13 * var(--u));
+      height: calc(3 * var(--u));
+      border-radius: calc(3 * var(--u));
+      background: #ddd;
+    }
+
+    .dots i.active {
+      background: var(--brand);
+    }
+
+    .king .king-icon {
+      width: calc(53 * var(--u)) !important;
+      height: calc(53 * var(--u)) !important;
+      margin: 0 auto calc(9 * var(--u)) !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      background-size: contain !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      transform: none !important;
+    }
+
+    .king .king-icon::before,
+    .king .king-icon::after {
+      content: none !important;
+    }
+
+    .king.food-rank .king-icon { background-image: url("assets/king-food-rank.png") !important; }
+    .king.takeout .king-icon { background-image: url("assets/king-takeout.png") !important; }
+    .king.must .king-icon { background-image: url("assets/king-must.png") !important; }
+    .king.coupon .king-icon { background-image: url("assets/king-coupon.png") !important; }
+    .king.party .king-icon { background-image: url("assets/king-party.png") !important; }
+    .king.famous .king-icon { background-image: url("assets/king-famous.png") !important; }
+    .king.muffled .king-icon {
+      background-image: url("assets/king-muffled.svg") !important;
+      background-color: transparent !important;
+    }
+
+    .promo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(9 * var(--u));
+      background: #fff;
+      padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u));
+    }
+
+    .promo-card {
+      border-radius: calc(8 * var(--u));
+      padding: calc(10 * var(--u)) calc(10 * var(--u));
+      border: calc(1 * var(--u)) solid transparent;
+    }
+
+    .promo-card:first-child {
+      border-color: #FFE8D8;
+      background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 100%);
+    }
+
+    .promo-card:last-child {
+      border-color: #FFE4EC;
+      background: linear-gradient(180deg, #FFF6F8 0%, #FFFFFF 100%);
+    }
+
+    .promo-title {
+      display: flex;
+      align-items: baseline;
+      gap: calc(5 * var(--u));
+      font-size: calc(15 * var(--u));
+      font-weight: 800;
+    }
+
+    .promo-title span {
+      font-size: calc(11 * var(--u));
+      font-weight: 400;
+    }
+
+    .promo-card:first-child .promo-title span {
+      color: #e96d36;
+    }
+
+    .promo-card:last-child .promo-title span {
+      color: #999;
+    }
+
+    .promo-card:last-child .promo-title {
+      color: #111;
+    }
+
+    .promo-body {
+      display: flex;
+      align-items: center;
+      margin-top: calc(10 * var(--u));
+      gap: calc(8 * var(--u));
+      min-width: 0;
+    }
+
+    .mini-img {
+      width: calc(44 * var(--u));
+      height: calc(44 * var(--u));
+      flex: 0 0 auto;
+      border-radius: calc(6 * var(--u));
+      background: #eee;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .mini-copy {
+      min-width: 0;
+      font-size: calc(13 * var(--u));
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .mini-copy small {
+      display: block;
+      font-size: calc(11 * var(--u));
+      font-weight: 400;
+      margin-top: calc(3 * var(--u));
+      color: #999;
+    }
+
+    .promo-card:first-child .mini-copy small {
+      color: #e96d36;
+    }
+
+    .category {
+      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: none;
+    }
+
+    .cat-scroll-wrap {
+      position: relative;
+      background: #fff;
+    }
+
+    .cat-scroll {
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--u));
+      overflow-x: auto;
+      padding: calc(10 * var(--u)) calc(40 * var(--u)) calc(6 * var(--u)) calc(12 * var(--u));
+      font-size: calc(15 * var(--u));
+      font-weight: 700;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .cat-toggle {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: calc(40 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: calc(12 * var(--u));
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 35%);
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .cat-toggle .chev-down {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+      border: 0;
+      border-right: calc(1.8 * var(--u)) solid #333;
+      border-bottom: calc(1.8 * var(--u)) solid #333;
+      transform: rotate(45deg);
+      margin-top: calc(-5 * var(--u));
+      color: inherit;
+      transition: transform 0.2s;
+    }
+
+    .cat-toggle.expanded .chev-down {
+      transform: rotate(225deg);
+      margin-top: calc(5 * var(--u));
+    }
+
+    .cat-expand {
+      display: none;
+      background: #fff;
+      padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+    }
+
+    .cat-expand.open {
+      display: block;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(10 * var(--u));
+    }
+
+    .cat-grid-item {
+      height: calc(32 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: calc(6 * var(--u));
+      background: #f5f5f5;
+      font-size: calc(13 * var(--u));
+      font-weight: 500;
+      color: #333;
+    }
+
+    .cat-grid-item.active {
+      background: #fff1eb;
+      color: var(--brand);
+      border: calc(1 * var(--u)) solid #ffd0bf;
+    }
+
+    .cat.active {
+      color: #111;
+      position: relative;
+    }
+
+    .cat.active::after {
+      content: "";
+      position: absolute;
+      left: 20%;
+      right: 20%;
+      bottom: calc(-5 * var(--u));
+      height: calc(3 * var(--u));
+      border-radius: calc(3 * var(--u));
+      background: var(--brand);
+    }
+
+    .filter-tabs {
+      height: calc(36 * var(--u));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #fff;
+      font-size: calc(13 * var(--u));
+      color: #333;
+      align-items: center;
+      border-bottom: none;
+    }
+
+    .filter-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(4 * var(--u));
+      height: 100%;
+    }
+
+    .filter-tab .chev-down {
+      width: 0;
+      height: 0;
+      border-left: calc(3.5 * var(--u)) solid transparent;
+      border-right: calc(3.5 * var(--u)) solid transparent;
+      border-top: calc(4 * var(--u)) solid currentColor;
+      color: #b5b5b5;
+      margin-top: calc(2 * var(--u));
+    }
+
+    .filter-tab.active {
+      color: var(--brand);
+    }
+
+    .filter-tab.active .chev-down {
+      color: var(--brand);
+      transform: rotate(180deg);
+      margin-top: calc(2 * var(--u));
+    }
+
+    .chips {
+      display: flex;
+      overflow-x: auto;
+      gap: calc(9 * var(--u));
+      padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));
+      background: #fff;
+      scrollbar-width: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      height: calc(30 * var(--u));
+      padding: 0 calc(12 * var(--u));
+      border-radius: calc(15 * var(--u));
+      background: #f5f5f5;
+      color: #333;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(13 * var(--u));
+      font-weight: 700;
+    }
+
+    .chip.hot {
+      color: #ef5f36;
+      background: #fff1eb;
+      box-shadow: inset 0 0 0 calc(1 * var(--u)) #ffd0bf;
+    }
+
+    .chip.selected {
+      background: #fff1eb;
+      color: var(--brand);
+      box-shadow: inset 0 0 0 calc(1 * var(--u)) #ffd0bf;
+    }
+
+    .list {
+      padding: 0;
+      margin-top: 0;
+    }
+
+    .shop-card {
+      display: grid;
+      grid-template-columns: calc(76 * var(--u)) 1fr;
+      gap: calc(9 * var(--u));
+      padding: calc(12 * var(--u));
+      background: #fff;
+      border-bottom: calc(0.5 * var(--u)) solid #eee;
+    }
+
+    .shop-card:last-child {
+      border-bottom: none;
+    }
+
+    .thumb {
+      width: calc(76 * var(--u));
+      height: calc(76 * var(--u));
+      border-radius: calc(6 * var(--u));
+      overflow: hidden;
+      position: relative;
+      background: #eee;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .ad-tag {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: calc(15 * var(--u));
+      padding: 0 calc(5 * var(--u));
+      background: rgba(0, 0, 0, .45);
+      color: #fff;
+      font-size: calc(10 * var(--u));
+      line-height: calc(15 * var(--u));
+    }
+
+    .shop-main {
+      min-width: 0;
+    }
+
+    .shop-top {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(6 * var(--u));
+      min-width: 0;
+    }
+
+    .shop-name {
+      flex: 1;
+      min-width: 0;
+      font-size: calc(15 * var(--u));
+      line-height: 1.3;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delivery {
+      flex: 0 0 auto;
+      height: calc(17 * var(--u));
+      padding: 0 calc(5 * var(--u));
+      border-radius: calc(3 * var(--u));
+      background: #fff3ed;
+      color: #ef6b3f;
+      font-size: calc(10 * var(--u));
+      line-height: calc(17 * var(--u));
+      font-weight: 700;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: calc(4 * var(--u));
+      margin-top: calc(5 * var(--u));
+      color: #333;
+      font-size: calc(12 * var(--u));
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .stars {
+      display: flex;
+      gap: calc(1 * var(--u));
+      flex: 0 0 auto;
+    }
+
+    .stars i {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+      background: #f06b3a;
+      border-radius: calc(.8 * var(--u));
+      position: relative;
+    }
+
+    .stars i::after {
+      content: "";
+      position: absolute;
+      inset: calc(1.25 * var(--u));
+      background: #fff;
+      clip-path: polygon(50% 0%, 64% 32%, 99% 34%, 72% 57%, 80% 94%, 50% 74%, 20% 94%, 28% 57%, 1% 34%, 36% 32%);
+    }
+
+    .stars i.dim {
+      background: #d8d8d8;
+    }
+
+    .rating {
+      color: #e46438;
+      font-weight: 700;
+    }
+
+    .price {
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .price .currency {
+      color: #ef6d3d;
+      font-size: calc(11 * var(--u));
+      margin-right: calc(1 * var(--u));
+    }
+
+    .price .amount {
+      color: #ef6d3d;
+      font-size: calc(14 * var(--u));
+      font-weight: 800;
+    }
+
+    .price.muted .currency,
+    .price.muted .amount {
+      color: #333;
+      font-size: calc(12 * var(--u));
+      font-weight: 500;
+    }
+
+    .shop-sub {
+      margin-top: calc(4 * var(--u));
+      display: flex;
+      justify-content: space-between;
+      gap: calc(6 * var(--u));
+      color: #999;
+      font-size: calc(11 * var(--u));
+      line-height: 1.25;
+      font-weight: 400;
+    }
+
+    .distance {
+      flex: 0 0 auto;
+      color: #333;
+      font-size: calc(11 * var(--u));
+      font-weight: 600;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(5 * var(--u));
+      margin-top: calc(6 * var(--u));
+      font-size: calc(11 * var(--u));
+      line-height: 1;
+    }
+
+    .badge {
+      height: calc(18 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      padding: 0 calc(5 * var(--u));
+      border-radius: calc(.6 * var(--u));
+      color: #ba6d36;
+      background: #fff0e4;
+      font-weight: 500;
+      max-width: 100%;
+      line-height: calc(18 * var(--u));
+    }
+
+    .badge.purple {
+      color: #5e35b1;
+      background: #f1ebff;
+    }
+
+    .badge.coupon-badge {
+      color: #c66438;
+      background: #fff4f3;
+      font-weight: 600;
+    }
+
+    /* ── 榜单排名标签 ── */
+    .badge-rank {
+      display: inline-flex;
+      align-items: center;
+      height: calc(18 * var(--u));
+      border-radius: calc(.6 * var(--u));
+      overflow: hidden;
+      font-size: calc(11 * var(--u));
+      font-weight: 500;
+      max-width: 100%;
+      line-height: calc(18 * var(--u));
+    }
+
+    .badge-rank .rank-icon {
+      flex: 0 0 auto;
+      width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-rank .rank-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      border-radius: calc(.6 * var(--u)) 0 0 calc(.6 * var(--u));
+    }
+
+    .badge-rank .rank-text {
+      padding: 0 calc(5 * var(--u));
+      color: #9c5b35;
+      background: #fff0e4;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      border-radius: 0 calc(.6 * var(--u)) calc(.6 * var(--u)) 0;
+      line-height: calc(18 * var(--u));
+    }
+
+    /* ── 收录年限标签 ── */
+    .badge-years {
+      display: inline-flex;
+      align-items: center;
+      height: calc(18 * var(--u));
+      border-radius: calc(.6 * var(--u));
+      overflow: hidden;
+      font-size: calc(11 * var(--u));
+      font-weight: 600;
+      max-width: 100%;
+      line-height: calc(18 * var(--u));
+    }
+
+    .badge-years .years-num {
+      flex: 0 0 auto;
+      min-width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5654f;
+      color: #fff;
+      font-size: calc(11 * var(--u));
+      font-weight: 800;
+      border-radius: calc(.6 * var(--u)) 0 0 calc(.6 * var(--u));
+      padding: 0 calc(2 * var(--u));
+    }
+
+    .badge-years .years-text {
+      padding: 0 calc(5 * var(--u));
+      color: #9e583b;
+      background: #fff1ef;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      border-radius: 0 calc(.6 * var(--u)) calc(.6 * var(--u)) 0;
+      font-weight: 500;
+      line-height: calc(18 * var(--u));
+    }
+
+    .quote {
+      margin-top: calc(6 * var(--u));
+      color: #333;
+      font-size: calc(12 * var(--u));
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 400;
+    }
+
+    .deal {
+      margin-top: calc(6 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(5 * var(--u));
+      font-size: calc(12 * var(--u));
+      min-width: 0;
+    }
+
+    .deal-type {
+      flex: 0 0 auto;
+      width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      border-radius: calc(3 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ef6b3f;
+      background: #fff3ed;
+      font-size: calc(11 * var(--u));
+      font-weight: 800;
+    }
+
+    .deal-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 400;
+    }
+
+    .old-price {
+      color: #999;
+      text-decoration: line-through;
+      white-space: nowrap;
+    }
+
+    .filter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      justify-content: center;
+      background: transparent;
+      --filter-top: calc(367 * var(--u));
+    }
+
+    .filter-overlay.open {
+      display: flex;
+    }
+
+    .filter-overlay::before {
+      content: "";
+      position: absolute;
+      top: var(--filter-top);
+      bottom: 0;
+      width: min(100vw, 390px);
+      background: rgba(0, 0, 0, .48);
+    }
+
+    .drawer {
+      width: min(100vw, 390px);
+      height: calc(100vh - var(--filter-top));
+      margin-top: var(--filter-top);
+      background: #fff;
+      border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u));
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: calc(98 * var(--u)) 1fr;
+      grid-template-rows: 1fr calc(68 * var(--u));
+      box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .18);
+      position: relative;
+      z-index: 1;
+    }
+
+    .side-nav {
+      grid-row: 1;
+      background: #f6f6f6;
+      padding: calc(6 * var(--u)) 0;
+      overflow-y: auto;
+    }
+
+    .side-nav button {
+      width: 100%;
+      height: calc(44 * var(--u));
+      padding-left: calc(15 * var(--u));
+      color: #333;
+      font-size: calc(13 * var(--u));
+      text-align: left;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .side-nav button.active {
+      background: #fff;
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    .side-nav button.active::before {
+      content: "";
+      width: calc(3 * var(--u));
+      height: calc(18 * var(--u));
+      border-radius: calc(3 * var(--u));
+      background: var(--brand);
+      position: absolute;
+      left: 0;
+      top: calc(13 * var(--u));
+    }
+
+    .filter-content {
+      padding: calc(15 * var(--u)) calc(12 * var(--u)) calc(280 * var(--u));
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .filter-section {
+      margin-bottom: calc(18 * var(--u));
+      scroll-margin-top: calc(12 * var(--u));
+    }
+
+    .filter-section h3 {
+      margin: 0 0 calc(12 * var(--u));
+      font-size: calc(14 * var(--u));
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .filter-spacer {
+      height: calc(320 * var(--u));
+    }
+
+    .tag-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(9 * var(--u));
+    }
+
+    .tag-option {
+      min-width: 0;
+      height: calc(30 * var(--u));
+      border-radius: calc(15 * var(--u));
+      background: #f6f6f6;
+      color: #333;
+      padding: 0 calc(6 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(12 * var(--u));
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-option.selected {
+      color: var(--brand);
+      background: #fff1eb;
+      box-shadow: inset 0 0 0 calc(1 * var(--u)) #ffb59e;
+    }
+
+    .tag-option.purple.selected {
+      color: #5e35b1;
+      background: #f1ebff;
+      box-shadow: inset 0 0 0 calc(1 * var(--u)) #b7a1ff;
+    }
+
+    .drawer-actions {
+      grid-column: 1 / 3;
+      background: #fff;
+      border-top: calc(1 * var(--u)) solid #eee;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(12 * var(--u));
+      padding: calc(9 * var(--u)) calc(15 * var(--u));
+      align-items: center;
+      box-shadow: 0 calc(-3 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .03);
+    }
+
+    .action {
+      height: calc(46 * var(--u));
+      border-radius: calc(23 * var(--u));
+      font-size: calc(15 * var(--u));
+      font-weight: 800;
+      border: calc(1 * var(--u)) solid #ddd;
+      background: #fff;
+    }
+
+    .action.primary {
+      color: #fff;
+      border-color: #f66b42;
+      background: #f66b42;
+    }
+
+    .rank-view {
+      background: #f3f3f3;
+    }
+
+    .rank-hero {
+      height: calc(318 * var(--u));
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(7, 2, 12, .12) 0%, rgba(7, 2, 12, .48) 42%, rgba(7, 2, 12, .98) 100%),
+        url("assets/rank-hero-food.svg") center / cover no-repeat,
+        linear-gradient(135deg, #2d1054, #12051f);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rank-hero::before {
+      content: "";
+      position: absolute;
+      inset: calc(60 * var(--u)) calc(22 * var(--u)) auto;
+      height: calc(160 * var(--u));
+      background:
+        linear-gradient(90deg, transparent 0 10%, rgba(255,255,255,.12) 11% 12%, transparent 13% 46%, rgba(255,255,255,.1) 47% 48%, transparent 49%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 calc(1 * var(--u)), transparent calc(1 * var(--u)) calc(34 * var(--u)));
+      opacity: .34;
+    }
+
+    .rank-hero::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: calc(-58 * var(--u));
+      width: calc(430 * var(--u));
+      height: calc(134 * var(--u));
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, #09030b 0 54%, rgba(9, 3, 11, .92) 55% 100%);
+      border-radius: 50%;
+      box-shadow: 0 calc(-16 * var(--u)) calc(48 * var(--u)) rgba(0, 0, 0, .68);
+    }
+
+    .rank-topbar {
+      position: relative;
+      z-index: 2;
+      height: calc(46 * var(--u));
+      display: flex;
+      align-items: center;
+      padding: 0 calc(15 * var(--u));
+      gap: calc(10 * var(--u));
+      font-size: calc(14 * var(--u));
+      font-weight: 900;
+    }
+
+    .rank-topbar .back {
+      color: #fff;
+      width: calc(28 * var(--u));
+    }
+
+    .rank-city {
+      display: flex;
+      align-items: center;
+      gap: calc(4 * var(--u));
+      flex: 1;
+    }
+
+    .share {
+      width: calc(25 * var(--u));
+      height: calc(25 * var(--u));
+      border: calc(2 * var(--u)) solid rgba(255,255,255,.92);
+      border-top: none;
+      border-radius: 0 0 calc(5 * var(--u)) calc(5 * var(--u));
+      position: relative;
+      margin-top: calc(6 * var(--u));
+    }
+
+    .share::before {
+      content: "";
+      position: absolute;
+      width: calc(2 * var(--u));
+      height: calc(16 * var(--u));
+      background: #fff;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(-12 * var(--u));
+    }
+
+    .share::after {
+      content: "";
+      position: absolute;
+      width: calc(8 * var(--u));
+      height: calc(8 * var(--u));
+      border-top: calc(2 * var(--u)) solid #fff;
+      border-left: calc(2 * var(--u)) solid #fff;
+      transform: rotate(45deg);
+      left: calc(7 * var(--u));
+      top: calc(-15 * var(--u));
+    }
+
+    .more-dot {
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(3 * var(--u));
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .24);
+    }
+
+    .more-dot i {
+      width: calc(4 * var(--u));
+      height: calc(4 * var(--u));
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .rank-title {
+      position: relative;
+      z-index: 2;
+      margin: calc(24 * var(--u)) auto 0;
+      width: calc(292 * var(--u));
+      text-align: center;
+    }
+
+    .rank-title::after {
+      content: "";
+      display: block;
+      width: calc(172 * var(--u));
+      height: calc(34 * var(--u));
+      margin: calc(7 * var(--u)) auto 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 42%),
+        linear-gradient(180deg, #8b65ff, #4d22a3 72%, #2b125f);
+      clip-path: polygon(10% 26%, 90% 26%, 98% 68%, 82% 90%, 18% 90%, 2% 68%);
+      box-shadow: 0 calc(14 * var(--u)) calc(28 * var(--u)) rgba(63, 25, 134, .36);
+    }
+
+    .rank-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      font-size: calc(20 * var(--u));
+      font-weight: 900;
+      margin-bottom: calc(3 * var(--u));
+      text-shadow: 0 calc(3 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, .46);
+    }
+
+    .dp-mark {
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+      border-radius: calc(8 * var(--u));
+      background: #fff;
+      position: relative;
+    }
+
+    .dp-mark::before,
+    .dp-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--purple);
+      border-radius: calc(12 * var(--u));
+    }
+
+    .dp-mark::before {
+      width: calc(17 * var(--u));
+      height: calc(7 * var(--u));
+      left: calc(6 * var(--u));
+      top: calc(8 * var(--u));
+    }
+
+    .dp-mark::after {
+      width: calc(7 * var(--u));
+      height: calc(14 * var(--u));
+      left: calc(11 * var(--u));
+      top: calc(11 * var(--u));
+    }
+
+    .muffled-title {
+      font-size: calc(40 * var(--u));
+      line-height: .9;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .48);
+    }
+
+    .rank-year {
+      font-size: calc(25 * var(--u));
+      line-height: 1;
+      font-weight: 900;
+      margin-top: calc(5 * var(--u));
+      text-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .5);
+    }
+
+    .rank-slogan {
+      position: relative;
+      z-index: 3;
+      margin: calc(8 * var(--u)) auto 0;
+      width: calc(308 * var(--u));
+      text-align: center;
+      color: rgba(255,255,255,.78);
+      font-size: calc(11 * var(--u));
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rank-pill {
+      position: relative;
+      z-index: 3;
+      height: calc(25 * var(--u));
+      margin: calc(8 * var(--u)) auto 0;
+      width: calc(232 * var(--u));
+      border-radius: calc(16 * var(--u));
+      background: rgba(255, 255, 255, .13);
+      color: rgba(255,255,255,.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(7 * var(--u));
+      font-size: calc(11 * var(--u));
+      font-weight: 800;
+      backdrop-filter: blur(calc(8 * var(--u)));
+    }
+
+    .rank-panel {
+      margin-top: calc(-16 * var(--u));
+      background: #f2f2f2;
+      border-radius: calc(15 * var(--u)) calc(15 * var(--u)) 0 0;
+      position: relative;
+      z-index: 4;
+      min-height: calc(560 * var(--u));
+      overflow: hidden;
+    }
+
+    .rank-filters {
+      height: calc(50 * var(--u));
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1.35fr .9fr;
+      align-items: center;
+      padding: 0 calc(18 * var(--u));
+      background: #fff;
+      border-bottom: calc(1 * var(--u)) solid #f4f4f4;
+      font-size: calc(13 * var(--u));
+      font-weight: 800;
+    }
+
+    .rank-filter {
+      display: flex;
+      align-items: center;
+      gap: calc(4 * var(--u));
+      min-width: 0;
+    }
+
+    .rank-map {
+      justify-content: flex-end;
+      color: #111;
+      position: relative;
+      font-size: calc(13 * var(--u));
+    }
+
+    .rank-map::before {
+      content: "";
+      width: calc(1 * var(--u));
+      height: calc(20 * var(--u));
+      background: #eee;
+      position: absolute;
+      left: calc(-8 * var(--u));
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .rank-list {
+      padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(28 * var(--u));
+    }
+
+    .rank-card {
+      background: #fff;
+      border-radius: calc(10 * var(--u));
+      margin-bottom: calc(14 * var(--u));
+      box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .03);
+      overflow: hidden;
+    }
+
+    .rank-img {
+      height: calc(188 * var(--u));
+      background-color: #ddd;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .rank-img::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: calc(64 * var(--u));
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .24));
+    }
+
+    .rank-dots {
+      position: absolute;
+      left: 50%;
+      bottom: calc(10 * var(--u));
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      gap: calc(4 * var(--u));
+    }
+
+    .rank-dots i {
+      width: calc(6 * var(--u));
+      height: calc(6 * var(--u));
+      border-radius: 50%;
+      background: rgba(255,255,255,.55);
+    }
+
+    .rank-dots i:first-child {
+      background: #fff;
+    }
+
+    .rank-caption {
+      height: calc(34 * var(--u));
+      display: grid;
+      grid-template-columns: calc(76 * var(--u)) minmax(0, 1fr);
+      align-items: center;
+      background: linear-gradient(90deg, #fff9ee 0%, #fff4df 55%, #fffaf0 100%);
+      color: #815a2a;
+      font-size: calc(12 * var(--u));
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .rank-mark {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: calc(9 * var(--u));
+      color: #8a6737;
+      background: linear-gradient(90deg, rgba(255,255,255,.7), rgba(255,255,255,0));
+      font-size: calc(9 * var(--u));
+      line-height: 1.05;
+      font-weight: 800;
+    }
+
+    .rank-mark strong {
+      color: #2b241f;
+      font-size: calc(12 * var(--u));
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .rank-caption-text {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: calc(8 * var(--u));
+    }
+
+    .rank-info {
+      padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+    }
+
+    .rank-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(27 * var(--u));
+      gap: calc(8 * var(--u));
+      align-items: start;
+    }
+
+    .rank-num {
+      display: none;
+    }
+
+    .rank-name {
+      font-size: calc(16 * var(--u));
+      line-height: 1.18;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #111;
+    }
+
+    .favorite {
+      width: calc(27 * var(--u));
+      height: calc(27 * var(--u));
+      border: 0;
+      position: relative;
+      color: #111;
+    }
+
+    .favorite::before {
+      content: "☆";
+      position: absolute;
+      inset: 0;
+      font-size: calc(26 * var(--u));
+      line-height: calc(27 * var(--u));
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .rank-meta {
+      margin-top: calc(7 * var(--u));
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: calc(5 * var(--u));
+      color: #777;
+      font-size: calc(12 * var(--u));
+      line-height: 1.15;
+      font-weight: 500;
+    }
+
+    .rank-meta .stars i {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+      border-radius: calc(.8 * var(--u));
+    }
+
+    .rank-meta .rating {
+      font-size: calc(13 * var(--u));
+      font-weight: 900;
+    }
+
+    .rank-meta .price.muted .currency,
+    .rank-meta .price.muted .amount {
+      color: #777;
+      font-size: calc(12 * var(--u));
+      font-weight: 500;
+    }
+
+    .rank-tags {
+      margin-top: calc(8 * var(--u));
+      display: flex;
+      flex-wrap: nowrap;
+      gap: calc(5 * var(--u));
+      overflow: visible;
+      font-size: calc(11 * var(--u));
+      font-weight: 600;
+      color: #777;
+    }
+
+    .rank-tag {
+      height: calc(20 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      padding: 0 calc(5 * var(--u));
+      border-radius: calc(1 * var(--u));
+      background: #f6f6f6;
+      color: #777;
+      white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-tag:last-child {
+      flex: 0 0 max-content;
+      width: max-content;
+      max-width: max-content;
+      padding-left: calc(6 * var(--u));
+      padding-right: calc(6 * var(--u));
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .rank-tag.gold {
+      color: #9a642a;
+      background: #fbf0df;
+    }
+
+    .rank-tag.red {
+      color: #d45b45;
+      background: #fff0eb;
+    }
+
+    .rank-highlight {
+      display: none;
+    }
+
+    @media (max-width: 340px) {
+      .tag-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cat-scroll {
+        gap: calc(16 * var(--u));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <section id="searchView" class="view search-view">
+      <div class="status">
+        <div>15:56</div>
+        <div class="island"></div>
+        <div class="sys"><div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="battery"></div></div>
+      </div>
+
+      <header class="top">
+        <div class="location-row">
+          <button class="back" aria-label="返回"></button>
+          <div class="title-city">
+            <span>美食</span>
+            <span class="pin"></span>
+            <span class="city-name">望京国际研发园</span>
+            <span class="chev-down"></span>
+          </div>
+          <div class="map-mini"><span class="pin"></span>地图</div>
+        </div>
+        <div class="search">
+          <span class="magnifier"></span>
+          <input value="桂香黄辣丁" aria-label="搜索词" />
+          <button>搜索</button>
+        </div>
+      </header>
+
+      <section class="king-wrap">
+        <div class="king-scroll" id="kingScroll">
+          <button class="king food-rank"><span class="king-icon"></span><span>美食排行</span></button>
+          <button class="king takeout"><span class="king-icon"></span><span>美团外卖</span></button>
+          <button class="king must"><span class="king-icon"></span><span>必吃榜</span></button>
+          <button class="king coupon"><span class="king-icon"></span><span>领神券</span></button>
+          <button class="king party"><span class="king-icon"></span><span>聚餐热门</span></button>
+          <button class="king famous"><span class="king-icon"></span><span>名店特惠</span></button>
+          <button class="king muffled" id="rankEntry"><span class="king-icon"></span><span>闷声榜</span></button>
+        </div>
+        <div class="dots" id="kingDots"><i class="active"></i><i></i></div>
+      </section>
+
+      <section class="promo">
+        <div class="promo-card">
+          <div class="promo-title">美食排行 <span>真实评价</span></div>
+          <div class="promo-body">
+            <div class="mini-img" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=150&h=150&fit=crop')"></div>
+            <div class="mini-copy">桂香黄辣丁<small>2026年入围 1.4km</small></div>
+          </div>
+        </div>
+        <div class="promo-card">
+          <div class="promo-title">特价团 <span>天天低价</span></div>
+          <div class="promo-body">
+            <div class="mini-img" style="background-image:url('https://images.unsplash.com/photo-1558857563-b371033873b8?w=150&h=150&fit=crop')"></div>
+            <div class="mini-copy">爷爷不泡茶<small><span class="price"><span class="currency">¥</span><span class="amount">3.9</span></span> 爆卖218万+</small></div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="category">
+        <div class="cat-scroll-wrap">
+          <div class="cat-scroll">
+            <span class="cat active">美食餐厅</span>
+            <span class="cat">咖啡奶茶</span>
+            <span class="cat">小吃简餐</span>
+            <span class="cat">西餐</span>
+            <span class="cat">火锅</span>
+            <span class="cat">烧烤</span>
+          </div>
+          <div class="cat-toggle" id="catToggle">
+            <span class="chev-down"></span>
+          </div>
+        </div>
+        <div class="cat-expand" id="catExpand">
+          <div class="cat-grid">
+            <span class="cat-grid-item active">美食餐厅</span>
+            <span class="cat-grid-item">咖啡奶茶</span>
+            <span class="cat-grid-item">小吃简餐</span>
+            <span class="cat-grid-item">西餐</span>
+            <span class="cat-grid-item">火锅</span>
+            <span class="cat-grid-item">烧烤烤肉</span>
+            <span class="cat-grid-item">东南亚菜</span>
+            <span class="cat-grid-item">日式料理</span>
+            <span class="cat-grid-item">食品生鲜</span>
+            <span class="cat-grid-item">云贵菜</span>
+            <span class="cat-grid-item">地方菜</span>
+            <span class="cat-grid-item">川湘菜</span>
+            <span class="cat-grid-item">自助餐</span>
+            <span class="cat-grid-item">粤菜</span>
+            <span class="cat-grid-item">甜品蛋糕</span>
+            <span class="cat-grid-item">江浙菜</span>
+            <span class="cat-grid-item">西北菜</span>
+            <span class="cat-grid-item">鱼鲜海鲜</span>
+            <span class="cat-grid-item">韩式料理</span>
+          </div>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab">附近 <span class="chev-down"></span></button>
+          <button class="filter-tab">分类 <span class="chev-down"></span></button>
+          <button class="filter-tab">智能排序 <span class="chev-down"></span></button>
+          <button class="filter-tab" id="openFilter">筛选 <span class="chev-down"></span></button>
+        </div>
+      </nav>
+      <div class="cat-overlay" id="catOverlay"></div>
+
+      <div class="chips" id="quickChips">
+        <span class="chip">附近 500m</span>
+        <span class="chip">必吃榜</span>
+        <span class="chip">4.5 分以上</span>
+        <span class="chip hot">神券商家</span>
+        <span class="chip">多年老店</span>
+      </div>
+
+      <section class="list" id="shopList"></section>
+    </section>
+
+    <section id="rankView" class="view rank-view hidden">
+      <div class="rank-hero">
+        <div class="status" style="background: transparent; color: #fff;">
+          <div>11:49</div>
+          <div class="island"></div>
+          <div class="sys"><div class="signal"><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:rgba(255,255,255,.55)"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:rgba(255,255,255,.55)"></i><i style="background:rgba(255,255,255,.55)"></i></div><div class="battery"></div></div>
+        </div>
+        <div class="rank-topbar">
+          <button class="back" id="backToSearch" aria-label="返回搜索页"></button>
+          <div class="rank-city">北京 <span class="chev-down"></span></div>
+          <button class="share" aria-label="分享"></button>
+          <button class="more-dot" aria-label="更多"><i></i><i></i><i></i></button>
+        </div>
+        <div class="rank-title">
+          <div class="rank-logo"><span class="dp-mark"></span><span>大众点评</span></div>
+          <div class="muffled-title">闷声榜</div>
+          <div class="rank-year">2026</div>
+        </div>
+        <div class="rank-slogan">不靠营销&nbsp;&nbsp;|&nbsp;&nbsp;回头客多&nbsp;&nbsp;|&nbsp;&nbsp;多年稳开&nbsp;&nbsp;|&nbsp;&nbsp;口碑沉淀</div>
+        <div class="rank-pill">05.15 入围公布 <span>›</span> 06.24 正式发榜</div>
+      </div>
+
+      <div class="rank-panel">
+        <div class="rank-filters">
+          <div class="rank-filter">全城 <span class="chev-down"></span></div>
+          <div class="rank-filter">全部美食 <span class="chev-down"></span></div>
+          <div class="rank-filter">综合排序 <span class="chev-down"></span></div>
+          <div class="rank-filter rank-map"><span class="pin"></span>地图</div>
+        </div>
+        <section class="rank-list" id="rankList"></section>
+      </div>
+    </section>
+
+    <div class="filter-overlay" id="filterOverlay" aria-hidden="true">
+      <div class="drawer" role="dialog" aria-modal="true" aria-label="筛选面板">
+        <nav class="side-nav" id="sideNav">
+          <button data-panel="hours">营业时间</button>
+          <button data-panel="price">价格</button>
+          <button data-panel="discount">优惠</button>
+          <button data-panel="quality" class="active">餐厅品质</button>
+          <button data-panel="opened">收录时间</button>
+          <button data-panel="scene">用餐场景</button>
+          <button data-panel="table">包厢&大桌</button>
+          <button data-panel="facility">设施&特色</button>
+          <button data-panel="service">服务</button>
+          <button data-panel="more">更多</button>
+        </nav>
+        <section class="filter-content" id="filterContent"></section>
+        <div class="drawer-actions">
+          <button class="action" id="resetFilter">重置</button>
+          <button class="action primary" id="confirmFilter">确定</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const shops = [
+      {
+        name: "莲钰汤饭",
+        rating: "4.0",
+        reviews: "4586 条",
+        avg: "32",
+        category: "快餐简餐",
+        area: "望京",
+        distance: "1.2km",
+        image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=300&h=300&fit=crop",
+        rank: "望京小吃快餐回头客榜第4名",
+        tags: ["神券 减 5 元"],
+        quote: "店里环境没得说，服务超赞的",
+        deals: [{ type: "惠", price: "20.8", old: "26", name: "【甄选】招牌海带汤饭单人餐" }],
+        delivery: true
+      },
+      {
+        name: "安南茶寮 · 越南河粉 Le Coin de Pho",
+        rating: "4.1",
+        reviews: "997 条",
+        avg: "56",
+        category: "越南菜",
+        area: "望京",
+        distance: "482m",
+        image: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=300&h=300&fit=crop",
+        rank: "望京东南亚菜销量榜第2名",
+        tags: [],
+        quote: "一周连刷三次的宝藏，清爽牛骨汤喝完没负担",
+        deals: [
+          { type: "券", price: "17.8", old: "", name: "20 元代金券" },
+          { type: "惠", price: "142", old: "170", name: "【清凉一夏】越南菜双人餐" }
+        ],
+        delivery: true,
+        silentGood: true,
+        noPackage: false
+      },
+      {
+        name: "懒人业余餐厅（崔各庄店）",
+        rating: "4.8",
+        reviews: "10116 条",
+        avg: "102",
+        category: "川菜馆",
+        area: "马泉营",
+        distance: "4.0km",
+        image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=300&h=300&fit=crop",
+        tags: ["必吃榜 2026年入围餐厅"],
+        quote: "老客带新客来吃，菜量扎实，辣得舒服",
+        deals: [],
+        delivery: true
+      },
+      {
+        name: "桂香黄辣丁（望京 SOHO T1 商场店）",
+        rating: "4.2",
+        reviews: "2436 条",
+        avg: "82",
+        category: "地方菜系",
+        area: "望京",
+        distance: "1.4km",
+        image: "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=300&h=300&fit=crop",
+        years: 4,
+        tags: ["合门钉肉饼", "羊杂汤"],
+        quote: "哪怕排队也要吃，肉饼皮薄馅大，汁水太足",
+        deals: [],
+        silentGood: true,
+        noPackage: true
+      },
+      {
+        name: "槐荫小馆",
+        rating: "3.9",
+        reviews: "1839 条",
+        avg: "68",
+        category: "北京菜",
+        area: "酒仙桥",
+        distance: "2.8km",
+        image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=300&fit=crop",
+        rank: "酒仙桥商圈面馆热门榜第2名",
+        years: 11,
+        tags: [],
+        quote: "\u201c酒仙桥二十年老店，馋浓油赤酱就得来这\u201d",
+        deals: [],
+        silentGood: true,
+        noPackage: true
+      }
+    ];
+
+    const rankShops = [
+      {
+        name: "桂香黄辣丁（望京 SOHO T1 商场店）",
+        rating: "4.2",
+        avg: "82",
+        category: "地方菜系",
+        area: "望京",
+        distance: "1.4km",
+        recommend: "155 人推荐\"桂香黄辣丁\"",
+        caption: "不靠套餐也排队，老客回头的酸辣家乡味",
+        tags: [{ text: "2026年新入围", tone: "gold" }, { text: "收录 8 年", tone: "red" }],
+        image: "assets/rank-dish-1.svg"
+      },
+      {
+        name: "香猪坊（望京二店）",
+        rating: "4.1",
+        avg: "115",
+        category: "韩式烤肉",
+        area: "望京",
+        distance: "2.2km",
+        recommend: "65 人推荐\"鲜五花肉\"",
+        caption: "韩国老板经营的韩式烤肉，招牌五花肉焦香肥糯",
+        tags: [{ text: "收录 20 年", tone: "red" }, { text: "十年老店", tone: "gold" }],
+        image: "assets/rank-dish-2.svg"
+      },
+      {
+        name: "悠航 SLOWBOAT（三里屯店）",
+        rating: "4.3",
+        avg: "118",
+        category: "西餐",
+        area: "三里屯 / 工体",
+        distance: "9km",
+        recommend: "240 人推荐\"老泰泰汉堡\"",
+        caption: "胡同里的精酿老店，多种创意汉堡可选",
+        tags: [{ text: "收录 10 年", tone: "red" }],
+        image: "assets/rank-dish-3.svg"
+      },
+      {
+        name: "槐荫小馆",
+        rating: "3.9",
+        avg: "68",
+        category: "北京菜",
+        area: "酒仙桥",
+        distance: "2.8km",
+        recommend: "183 人推荐\"酱爆鸡丁\"",
+        caption: "门脸不张扬，晚市靠街坊复购坐满",
+        tags: [{ text: "无套餐 12个月", tone: "gold" }, { text: "收录 9 年", tone: "red" }],
+        image: "assets/rank-dish-4.svg"
+      },
+      {
+        name: "马艾萨 · 将台路牛拉",
+        rating: "4.0",
+        avg: "44",
+        category: "面馆",
+        area: "酒仙桥商圈",
+        distance: "3.1km",
+        recommend: "357 人推荐\"牛肉拉面\"",
+        caption: "手工拉面劲道弹牙，油泼辣子香而不辣",
+        tags: [{ text: "收录 17 年", tone: "red" }, { text: "本地常去", tone: "gold" }],
+        image: "assets/rank-dish-5.svg"
+      }
+    ];
+
+    const panelData = {
+      hours: [
+        { title: "营业时间", tags: ["现在营业", "24小时", "早餐营业", "深夜营业"] }
+      ],
+      price: [
+        { title: "价格", tags: ["50元以下", "50-100元", "100-150元", "150元以上"] }
+      ],
+      discount: [
+        { title: "优惠", tags: ["有团购", "有代金券", "买单优惠", "立减优惠"] }
+      ],
+      quality: [
+        { title: "餐厅品质", tags: ["五星餐厅", "四星餐厅", "上榜餐厅", "必吃榜", "黑珍珠", "当地人推荐", "闷声好店"], purple: ["闷声好店"] },
+        { title: "收录时间", tags: ["新店", "三年以上", "五年以上", "十年以上"] },
+        { title: "用餐场景", tags: ["多人聚餐", "商务宴请", "情侣约会", "生日聚会", "闺蜜小聚", "带娃吃饭"] }
+      ],
+      opened: [
+        { title: "收录时间", tags: ["新店", "三年以上", "五年以上", "十年以上"] }
+      ],
+      scene: [
+        { title: "用餐场景", tags: ["多人聚餐", "商务宴请", "情侣约会", "生日聚会", "闺蜜小聚", "带娃吃饭"] }
+      ],
+      table: [
+        { title: "包厢&大桌", tags: ["有包厢", "10 人以上包厢", "10 人以下包厢", "双人包厢", "10 人以上大桌", "8-10 人大桌"] }
+      ],
+      facility: [
+        { title: "设施&特色", tags: ["免费停车", "可带宠物", "不可吸烟", "有吸烟区"] }
+      ],
+      service: [
+        { title: "服务", tags: ["外卖", "在线订座", "在线排队"] }
+      ],
+      more: [
+        { title: "更多", tags: ["我的收藏", "无套餐"] }
+      ]
+    };
+
+    const filterSections = [
+      { key: "hours", title: "营业时间", tags: ["现在营业", "24小时", "早餐营业", "深夜营业"] },
+      { key: "price", title: "价格", tags: ["50元以下", "50-100元", "100-150元", "150元以上"] },
+      { key: "discount", title: "优惠", tags: ["有团购", "有代金券", "买单优惠", "立减优惠"] },
+      { key: "quality", title: "餐厅品质", tags: ["五星餐厅", "四星餐厅", "上榜餐厅", "必吃榜", "黑珍珠", "当地人推荐", "闷声好店"], purple: ["闷声好店"] },
+      { key: "opened", title: "收录时间", tags: ["新店", "三年以上", "五年以上", "十年以上"] },
+      { key: "scene", title: "用餐场景", tags: ["多人聚餐", "商务宴请", "情侣约会", "生日聚会", "闺蜜小聚", "带娃吃饭"] },
+      { key: "table", title: "包厢&大桌", tags: ["有包厢", "10 人以上包厢", "10 人以下包厢", "双人包厢", "10 人以上大桌", "8-10 人大桌"] },
+      { key: "facility", title: "设施&特色", tags: ["免费停车", "可带宠物", "不可吸烟", "有吸烟区"] },
+      { key: "service", title: "服务", tags: ["外卖", "在线订座", "在线排队"] },
+      { key: "more", title: "更多", tags: ["我的收藏", "无套餐"] }
+    ];
+
+    const state = {
+      activePanel: "quality",
+      selected: new Set()
+    };
+
+    function ratingBlocks(rating) {
+      const filled = Math.max(1, Math.min(5, Math.round(Number(rating))));
+      return `<span class="stars">${Array.from({ length: 5 }, (_, i) => `<i class="${i >= filled ? "dim" : ""}"></i>`).join("")}</span>`;
+    }
+
+    function priceHTML(value, muted = false) {
+      return `<span class="price ${muted ? "muted" : ""}"><span class="currency">¥</span><span class="amount">${value}</span></span>`;
+    }
+
+    function renderShops() {
+      const noPackageActive = state.selected.has("无套餐");
+      const silentActive = state.selected.has("闷声好店");
+      const ordered = noPackageActive
+        ? [...shops].sort((a, b) => Number(Boolean(b.noPackage)) - Number(Boolean(a.noPackage)))
+        : silentActive
+        ? [...shops].sort((a, b) => Number(Boolean(b.silentGood)) - Number(Boolean(a.silentGood)))
+        : shops;
+
+      document.getElementById("shopList").innerHTML = ordered.map(shop => `
+        <article class="shop-card" data-shop-name="${shop.name}" data-shop-category="${shop.category || ""}" data-shop-rating="${shop.rating || ""}" data-shop-avg="${shop.avg || ""}" data-shop-area="${shop.area || ""}" data-shop-image="${shop.image || ""}" style="cursor:pointer">
+          <div class="thumb" style="background-image:url('${shop.image}')"><span class="ad-tag">广告</span></div>
+          <div class="shop-main">
+            <div class="shop-top">
+              <div class="shop-name">${shop.name}</div>
+              ${shop.delivery ? `<span class="delivery">外卖</span>` : ""}
+            </div>
+            <div class="meta-row">
+              ${ratingBlocks(shop.rating)}
+              <span class="rating">${shop.rating}</span>
+              <span>${shop.reviews}</span>
+              ${priceHTML(shop.avg, true)}<span>/人</span>
+            </div>
+            <div class="shop-sub">
+              <span>${shop.category}&nbsp;&nbsp;${shop.area}</span>
+              <span class="distance">${shop.distance}</span>
+            </div>
+            <div class="badges">
+              ${shop.rank ? `<span class="badge-rank"><span class="rank-icon"><img src="assets/badge-rank-cut.jpg" alt="榜"></span><span class="rank-text">${shop.rank}</span></span>` : ""}
+              ${shop.years ? `<span class="badge-years"><span class="years-num">${shop.years}</span><span class="years-text">收录${shop.years}年</span></span>` : ""}
+              ${shop.tags.map(tag => `<span class="badge ${tag.includes("神券") ? "coupon-badge" : ""}">${tag}</span>`).join("")}
+              ${shop.silentGood ? `<span class="badge purple">闷声好店</span>` : ""}
+              ${shop.noPackage ? `<span class="badge">无套餐</span>` : ""}
+            </div>
+            <div class="quote">“${shop.quote}”</div>
+            ${shop.deals.map(deal => `
+              <div class="deal">
+                <span class="deal-type">${deal.type}</span>
+                ${priceHTML(deal.price)}
+                ${deal.old ? `<span class="old-price">¥${deal.old}</span>` : ""}
+                <span class="deal-name">${deal.name}</span>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderRankList() {
+      document.getElementById("rankList").innerHTML = rankShops.map((shop, index) => `
+        <article class="rank-card">
+          <div class="rank-img" style="background-image:url('${shop.image}')">
+            <div class="rank-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="rank-caption">
+            <div class="rank-mark"><strong>闷声榜</strong><span>2026入围</span></div>
+            <div class="rank-caption-text">${shop.caption}</div>
+          </div>
+          <div class="rank-info">
+            <div class="rank-line">
+              <div>
+                <div class="rank-name">${shop.name}</div>
+                <div class="rank-meta">
+                  ${ratingBlocks(shop.rating)}
+                  <span class="rating">${shop.rating}</span>
+                  ${priceHTML(shop.avg, true)}<span>/人</span>
+                  <span>${shop.category}</span>
+                  <span>${shop.area}</span>
+                  <span>${shop.distance}</span>
+                </div>
+                <div class="rank-tags">
+                  ${shop.tags.map(tag => `<span class="rank-tag ${tag.tone}">${tag.text}</span>`).join("")}
+                  <span class="rank-tag">${shop.recommend}</span>
+                </div>
+              </div>
+              <button class="favorite" aria-label="收藏"></button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderFilterContent() {
+      updateSideNavActive(state.activePanel);
+      document.getElementById("filterContent").innerHTML = filterSections.map(section => `
+        <div class="filter-section" data-section="${section.key}">
+          <h3>${section.title}</h3>
+          <div class="tag-grid">
+            ${section.tags.map(tag => `
+              <button class="tag-option ${state.selected.has(tag) ? "selected" : ""} ${section.purple?.includes(tag) ? "purple" : ""}" data-tag="${tag}">${tag}</button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("") + `<div class="filter-spacer"></div>`;
+    }
+
+    function updateSideNavActive(panel) {
+      state.activePanel = panel;
+      document.querySelectorAll("#sideNav button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.panel === panel);
+      });
+    }
+
+    function scrollFilterTo(panel) {
+      const content = document.getElementById("filterContent");
+      const target = content.querySelector(`[data-section="${panel}"]`);
+      if (!target) return;
+      updateSideNavActive(panel);
+      const contentTop = content.getBoundingClientRect().top;
+      const targetTop = target.getBoundingClientRect().top;
+      content.scrollTop += targetTop - contentTop - 15;
+    }
+
+    function syncSideNavFromScroll() {
+      const content = document.getElementById("filterContent");
+      const sections = [...content.querySelectorAll(".filter-section")];
+      const contentTop = content.getBoundingClientRect().top;
+      let current = sections[0]?.dataset.section || "hours";
+      sections.forEach(section => {
+        if (section.getBoundingClientRect().top - contentTop <= 24) {
+          current = section.dataset.section;
+        }
+      });
+      if (current !== state.activePanel) updateSideNavActive(current);
+    }
+
+    function updateQuickChips() {
+      const base = ["附近 500m", "必吃榜", "4.5 分以上", "神券商家", "多年老店"];
+      const additions = [...state.selected].filter(tag => tag === "无套餐" || tag === "闷声好店");
+      document.getElementById("quickChips").innerHTML = [...base, ...additions].map(tag => {
+        const hot = tag === "神券商家" ? "hot" : "";
+        const selected = additions.includes(tag) ? "selected" : "";
+        return `<span class="chip ${hot} ${selected}">${tag}</span>`;
+      }).join("");
+    }
+
+    document.getElementById("openFilter").addEventListener("click", () => {
+      // 先关闭 catExpand（如果开着）
+      document.getElementById("catExpand").classList.remove("open");
+      document.getElementById("catToggle").classList.remove("expanded");
+
+      const overlay = document.getElementById("filterOverlay");
+      const searchView = document.getElementById("searchView");
+      searchView.classList.add("filter-mode");
+      window.scrollTo({ top: 0, behavior: "auto" });
+      document.getElementById("openFilter").classList.add("active");
+      requestAnimationFrame(() => {
+        const catWrap = document.querySelector(".cat-scroll-wrap");
+        const refRect = catWrap.getBoundingClientRect();
+        overlay.style.setProperty("--filter-top", `${Math.max(0, refRect.bottom)}px`);
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        updateSideNavActive("hours");
+        renderFilterContent();
+        document.getElementById("filterContent").scrollTop = 0;
+      });
+    });
+
+    document.getElementById("filterOverlay").addEventListener("click", event => {
+      if (event.target.id === "filterOverlay") {
+        closeFilter();
+      }
+    });
+
+    document.getElementById("sideNav").addEventListener("click", event => {
+      const button = event.target.closest("button[data-panel]");
+      if (!button) return;
+      scrollFilterTo(button.dataset.panel);
+    });
+
+    document.getElementById("filterContent").addEventListener("scroll", () => {
+      syncSideNavFromScroll();
+    });
+
+    document.getElementById("filterContent").addEventListener("click", event => {
+      const button = event.target.closest(".tag-option");
+      if (!button) return;
+      const tag = button.dataset.tag;
+      if (state.selected.has(tag)) {
+        state.selected.delete(tag);
+      } else {
+        if (tag === "无套餐") state.selected.delete("闷声好店");
+        if (tag === "闷声好店") state.selected.delete("无套餐");
+        state.selected.add(tag);
+      }
+      const keepScroll = document.getElementById("filterContent").scrollTop;
+      renderFilterContent();
+      document.getElementById("filterContent").scrollTop = keepScroll;
+    });
+
+    document.getElementById("resetFilter").addEventListener("click", () => {
+      state.selected.clear();
+      renderFilterContent();
+      updateQuickChips();
+      renderShops();
+    });
+
+    document.getElementById("confirmFilter").addEventListener("click", () => {
+      updateQuickChips();
+      renderShops();
+      closeFilter();
+    });
+
+    function closeFilter() {
+      document.getElementById("filterOverlay").classList.remove("open");
+      document.getElementById("filterOverlay").setAttribute("aria-hidden", "true");
+      document.getElementById("openFilter").classList.remove("active");
+      document.getElementById("searchView").classList.remove("filter-mode");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("rankEntry").addEventListener("click", () => {
+      document.getElementById("searchView").classList.add("hidden");
+      document.getElementById("rankView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+
+    document.getElementById("backToSearch").addEventListener("click", () => {
+      document.getElementById("rankView").classList.add("hidden");
+      document.getElementById("searchView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+
+    function closeCatExpand() {
+      document.getElementById("catExpand").classList.remove("open");
+      document.getElementById("catToggle").classList.remove("expanded");
+      document.getElementById("catOverlay").classList.remove("open");
+      document.getElementById("searchView").classList.remove("filter-mode");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("catToggle").addEventListener("click", () => {
+      const expand = document.getElementById("catExpand");
+      const isOpen = expand.classList.contains("open");
+      if (isOpen) {
+        closeCatExpand();
+      } else {
+        // 打开：进入 filter-mode，面板从搜索框下弹出
+        document.getElementById("searchView").classList.add("filter-mode");
+        window.scrollTo({ top: 0, behavior: "auto" });
+        expand.classList.add("open");
+        document.getElementById("catToggle").classList.add("expanded");
+        document.getElementById("catOverlay").classList.add("open");
+      }
+    });
+
+    document.getElementById("catOverlay").addEventListener("click", () => {
+      closeCatExpand();
+    });
+
+    function updateKingDots() {
+      const scroller = document.getElementById("kingScroll");
+      const dots = [...document.querySelectorAll("#kingDots i")];
+      if (!scroller || dots.length === 0) return;
+      const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+      const page = scroller.scrollLeft / maxScroll > 0.45 ? 1 : 0;
+      dots.forEach((dot, index) => dot.classList.toggle("active", index === page));
+    }
+
+    document.getElementById("kingScroll").addEventListener("scroll", updateKingDots, { passive: true });
+
+    // 点击商户卡片 → 跳转商家详情页，并把商户信息通过 URL 参数带过去
+    document.getElementById("shopList").addEventListener("click", event => {
+      const card = event.target.closest(".shop-card");
+      if (!card) return;
+      const params = new URLSearchParams({
+        name: card.dataset.shopName || "",
+        category: card.dataset.shopCategory || "",
+        rating: card.dataset.shopRating || "",
+        avg: card.dataset.shopAvg || "",
+        area: card.dataset.shopArea || "",
+        image: card.dataset.shopImage || ""
+      });
+      window.location.href = "商家详情页.html?" + params.toString();
+    });
+    window.addEventListener("resize", updateKingDots);
+
+    renderShops();
+    renderRankList();
+    updateKingDots();
+  </script>
+</body>
+</html>
