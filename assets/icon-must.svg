@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="106" viewBox="0 0 106 106">
+  <defs>
+    <linearGradient id="medalGrad" x1="53" y1="8" x2="53" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF6B3B"/>
+      <stop offset="0.5" stop-color="#FF4518"/>
+      <stop offset="1" stop-color="#D63010"/>
+    </linearGradient>
+    <linearGradient id="baseGrad" x1="53" y1="75" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB84D"/>
+      <stop offset="1" stop-color="#E88A1A"/>
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="53" y1="20" x2="53" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF3E0"/>
+    </linearGradient>
+  </defs>
+  <!-- 底座/绶带 -->
+  <path d="M32 78 L28 98 L40 92 L53 100 L66 92 L78 98 L74 78 Z" fill="url(#baseGrad)"/>
+  <!-- 外圈奖章 -->
+  <circle cx="53" cy="48" r="36" fill="url(#medalGrad)"/>
+  <!-- 金边装饰 -->
+  <circle cx="53" cy="48" r="33" fill="none" stroke="#FFD700" stroke-width="2"/>
+  <!-- 内圈白色 -->
+  <circle cx="53" cy="48" r="28" fill="url(#innerGrad)"/>
+  <!-- "必" 字 -->
+  <text x="53" y="58" text-anchor="middle" font-size="30" font-family="PingFang SC, Heiti SC, sans-serif" font-weight="900" fill="#D63010">必</text>
+  <!-- 顶部小装饰 -->
+  <circle cx="53" cy="12" r="4" fill="#FFD700"/>
+  <path d="M49 12 L53 6 L57 12" fill="#FFD700"/>
+</svg>

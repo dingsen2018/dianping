@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="106" viewBox="0 0 106 106">
+  <defs>
+    <linearGradient id="flag" x1="53" y1="5" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFA940"/>
+      <stop offset=".5" stop-color="#FF7A1A"/>
+      <stop offset="1" stop-color="#F55A10"/>
+    </linearGradient>
+  </defs>
+  <!-- 旗帜/书签主体：底部V形切口 -->
+  <path d="M25 8 h56 v82 l-28 -14 l-28 14 Z" fill="url(#flag)" rx="6"/>
+  <!-- 圆角顶部 -->
+  <rect x="25" y="8" width="56" height="12" rx="6" fill="url(#flag)"/>
+  <!-- 白色向上箭头 -->
+  <path d="M53 28 L38 50 H46 V72 H60 V50 H68 Z" fill="#fff"/>
+</svg>

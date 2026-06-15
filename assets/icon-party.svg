@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="106" viewBox="0 0 106 106">
+  <defs>
+    <linearGradient id="cupL" x1="25" y1="15" x2="45" y2="75" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE082"/>
+      <stop offset="1" stop-color="#FFA726"/>
+    </linearGradient>
+    <linearGradient id="cupR" x1="60" y1="15" x2="80" y2="75" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFAB91"/>
+      <stop offset="1" stop-color="#FF5722"/>
+    </linearGradient>
+  </defs>
+  <!-- 左杯 - 向右倾斜 -->
+  <g transform="rotate(12, 38, 50)">
+    <!-- 杯身 -->
+    <path d="M24 22 L30 70 L46 70 L52 22 Z" fill="url(#cupL)" rx="3"/>
+    <!-- 杯口装饰 -->
+    <rect x="22" y="18" width="32" height="6" rx="3" fill="#FFF3E0"/>
+    <!-- 液体 -->
+    <path d="M28 40 L31 66 L45 66 L48 40 Z" fill="#FF8F00" opacity="0.6"/>
+    <!-- 吸管 -->
+    <line x1="42" y1="8" x2="38" y2="38" stroke="#E53935" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- 右杯 - 向左倾斜 -->
+  <g transform="rotate(-12, 68, 50)">
+    <!-- 杯身 -->
+    <path d="M54 22 L60 70 L76 70 L82 22 Z" fill="url(#cupR)"/>
+    <!-- 杯口装饰 -->
+    <rect x="52" y="18" width="32" height="6" rx="3" fill="#FBE9E7"/>
+    <!-- 液体 -->
+    <path d="M58 40 L61 66 L75 66 L78 40 Z" fill="#D84315" opacity="0.6"/>
+    <!-- 吸管 -->
+    <line x1="64" y1="8" x2="68" y2="38" stroke="#4CAF50" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- 碰杯星星/火花 -->
+  <path d="M53 30 L55 26 L57 30 L61 28 L58 31 L61 34 L57 32 L55 36 L53 32 L49 34 L52 31 L49 28 Z" fill="#FFD54F"/>
+  <!-- 底部 "Ding" 标签 -->
+  <rect x="30" y="82" width="46" height="20" rx="10" fill="#FF6D00"/>
+  <text x="53" y="96" text-anchor="middle" font-size="14" font-family="Arial, sans-serif" font-weight="800" fill="#fff">Ding</text>
+</svg>

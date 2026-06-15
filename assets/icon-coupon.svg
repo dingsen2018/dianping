@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="106" viewBox="0 0 106 106">
+  <defs>
+    <linearGradient id="ticket" x1="10" y1="30" x2="96" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8A6B"/>
+      <stop offset=".4" stop-color="#FF4D6A"/>
+      <stop offset="1" stop-color="#E03FAF"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  <!-- 优惠券主体 - 带圆形缺口 -->
+  <path d="M16 34 h74 v16 a10 10 0 0 0 0 20 v16 h-74 v-16 a10 10 0 0 0 0-20 z" 
+        fill="url(#ticket)" filter="url(#shadow)"/>
+  <!-- 分割虚线 -->
+  <line x1="53" y1="38" x2="53" y2="44" stroke="#fff" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>
+  <line x1="53" y1="48" x2="53" y2="54" stroke="#fff" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>
+  <line x1="53" y1="58" x2="53" y2="64" stroke="#fff" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>
+  <line x1="53" y1="68" x2="53" y2="74" stroke="#fff" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>
+  <line x1="53" y1="78" x2="53" y2="82" stroke="#fff" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>
+  <!-- 大 "神" 字 -->
+  <text x="35" y="72" text-anchor="middle" font-size="32" font-family="PingFang SC, Heiti SC, sans-serif" font-weight="900" fill="#fff">神</text>
+  <!-- 右上角气泡 "35元" -->
+  <rect x="56" y="10" width="42" height="24" rx="12" fill="#FF3D00"/>
+  <text x="77" y="28" text-anchor="middle" font-size="16" font-family="PingFang SC, Heiti SC, sans-serif" font-weight="800" fill="#fff">35元</text>
+  <!-- 小三角指向优惠券 -->
+  <polygon points="68,34 72,34 70,38" fill="#FF3D00"/>
+</svg>

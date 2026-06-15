@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="106" viewBox="0 0 106 106">
+  <defs>
+    <linearGradient id="bodyGrad" x1="53" y1="20" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD94A"/>
+      <stop offset="1" stop-color="#F5A623"/>
+    </linearGradient>
+    <linearGradient id="earGrad" x1="53" y1="0" x2="53" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE066"/>
+      <stop offset="1" stop-color="#FFBA30"/>
+    </linearGradient>
+  </defs>
+  <!-- 左耳 - 长尖耳朵 -->
+  <path d="M35 50 C33 40, 30 25, 28 12 C27 6, 30 2, 34 4 C38 6, 40 15, 41 28 L42 45 Z" fill="url(#earGrad)"/>
+  <!-- 右耳 - 长尖耳朵 -->
+  <path d="M71 50 C73 40, 76 25, 78 12 C79 6, 76 2, 72 4 C68 6, 66 15, 65 28 L64 45 Z" fill="url(#earGrad)"/>
+  <!-- 头部/身体 - 椭圆 -->
+  <ellipse cx="53" cy="68" rx="26" ry="28" fill="url(#bodyGrad)"/>
+  <!-- 左眼 -->
+  <ellipse cx="43" cy="62" rx="4" ry="5.5" fill="#3D2212"/>
+  <!-- 右眼 -->
+  <ellipse cx="63" cy="62" rx="4" ry="5.5" fill="#3D2212"/>
+  <!-- 鼻子 -->
+  <ellipse cx="53" cy="72" rx="3.5" ry="2.8" fill="#3D2212"/>
+  <!-- 嘴巴 - 微笑弧线 -->
+  <path d="M44 78 C48 84, 58 84, 62 78" fill="none" stroke="#3D2212" stroke-width="3" stroke-linecap="round"/>
+  <!-- 腮红左 -->
+  <ellipse cx="36" cy="72" rx="5" ry="3.5" fill="#FFB8A0" opacity="0.5"/>
+  <!-- 腮红右 -->
+  <ellipse cx="70" cy="72" rx="5" ry="3.5" fill="#FFB8A0" opacity="0.5"/>
+</svg>
